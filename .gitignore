@@ -1,0 +1,54 @@
+# ---- 환경 변수 / 비밀 정보 (절대 커밋 금지) ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+src/main/resources/application-local.yml
+src/main/resources/application-local.yaml
+src/main/resources/application-secret.yml
+src/main/resources/application-secret.yaml
+
+# ---- 호랑이얼굴 제공 데이터 / 실업무 자료 (절대 커밋 금지) ----
+# 원본 오더 파일, 메일 덤프, 실제 기업 데이터는 이 디렉터리 안에만 둔다
+data/
+samples/
+*.xlsx
+*.xls
+!docs/**/*.xlsx
+
+# ---- Gradle ----
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# ---- Java ----
+*.class
+*.log
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.war
+hs_err_pid*
+replay_pid*
+
+# ---- IntelliJ IDEA ----
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# ---- VS Code / Eclipse ----
+.vscode/
+.apt_generated/
+.classpath
+.factorypath
+.project
+.settings/
+bin/
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
