@@ -1,0 +1,51 @@
+plugins {
+  id 'java'
+  id 'org.springframework.boot' version '4.2.1'
+  id 'io.spring.dependency-management' version '1.1.7'
+  id 'com.diffplug.spotless' version '8.12.0'
+}
+
+group = 'com.tigerbox'
+version = '0.0.1-SNAPSHOT'
+
+java {
+  toolchain {
+    languageVersion = JavaLanguageVersion.of(21)
+  }
+}
+
+repositories {
+  mavenCentral()
+}
+
+dependencies {
+  implementation 'org.springframework.boot:spring-boot-starter-web'
+  implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+  // Spring Boot 4는 자동 설정을 기술별 모듈로 쪼갰다. flyway-core만 넣으면
+  // Flyway 클래스는 있어도 자동 설정이 없어 마이그레이션이 조용히 실행되지 않는다.
+  // starter가 spring-boot-flyway와 flyway-core를 함께 가져온다.
+  implementation 'org.springframework.boot:spring-boot-starter-flyway'
+  // Flyway 10부터 DB별 지원이 분리됐다. 이것이 없으면
+  // 기동 시 Unsupported Database: PostgreSQL로 깨진다.
+  implementation 'org.flywaydb:flyway-database-postgresql'
+
+  runtimeOnly 'org.postgresql:postgresql'
+
+  compileOnly 'org.projectlombok:lombok'
+  annotationProcessor 'org.projectlombok:lombok'
+  // src/test/가 아직 없어 동작하지 않지만 남겨둔다. 테스트를 추가할 때
+  // 빠뜨리면 Lombok이 생성한 getter를 못 찾아 원인 짚기 어려운 오류가 난다.
+  testCompileOnly 'org.projectlombok:lombok'
+  testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+spotless {
+  java {
+    target 'src/**/*.java'
+    googleJavaFormat('2.0.0')
+    removeUnusedImports()
+    trimTrailingWhitespace()
+    endWithNewline()
+  }
+}
