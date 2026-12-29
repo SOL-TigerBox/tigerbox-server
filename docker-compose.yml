@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: tigerbox-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-tigerbox}
+      POSTGRES_USER: ${DB_USERNAME:-tigerbox}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-tigerbox}
+    ports:
+      # 호스트 5433 → 컨테이너 5432. 로컬에 이미 PostgreSQL이 떠 있는
+      # 경우가 흔해 기본 포트를 비켜 뒀다. application.yml의 기본값도 5433이다.
+      #
+      # 127.0.0.1에 묶는 이유: 이걸 빼면 0.0.0.0에 열려 같은 네트워크의
+      # 누구나 아래 기본 비밀번호로 접속할 수 있다. 행사장·카페 공용 WiFi에서
+      # 작업할 때 실제 위험이다. 로컬 개발에는 아무 차이가 없다.
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      # PostgreSQL 18 이미지는 PGDATA가 /var/lib/postgresql/18/docker이고
+      # 볼륨 선언이 /var/lib/postgresql이다. 흔히 쓰는
+      # :/var/lib/postgresql/data로 마운트하면 데이터가 익명 볼륨에 쌓여
+      # 컨테이너를 내릴 때 사라진다.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-tigerbox} -d ${DB_NAME:-tigerbox}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:

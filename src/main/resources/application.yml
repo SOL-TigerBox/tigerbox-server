@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: tigerbox-server
+
+  datasource:
+    # 로컬 Docker DB 값을 기본값으로 둔다. 배포 환경에서는 환경변수로 덮어쓴다.
+    # 실 운영 비밀값은 절대 기본값에 넣지 않는다.
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/tigerbox}
+    username: ${DB_USERNAME:tigerbox}
+    password: ${DB_PASSWORD:tigerbox}
+
+  jpa:
+    hibernate:
+      # 스키마의 주인은 Flyway다. Hibernate는 검증만 한다.
+      # update로 두면 둘이 충돌하고 마이그레이션 이력과 실제 스키마가 어긋난다.
+      ddl-auto: validate
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
