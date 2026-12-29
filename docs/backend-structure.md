@@ -113,7 +113,7 @@ tigerbox-server
 ├── .github/
 │   ├── pull_request_template.md
 │   ├── ISSUE_TEMPLATE/issue.yml
-│   └── workflows/ci.yml              # 미작성
+│   └── workflows/ci.yml              # 빌드·테스트·포맷, Flyway 번호, PR 제목 검사
 ├── docs/
 │   ├── development-conventions.md    # 작업 종류, 커밋, PR, 이슈 (두 레포 같은 내용)
 │   ├── git-workflow.md               # 브랜치, 머지, Flyway, 레포 설정 (두 레포 같은 내용)

@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+    # edited: PR 제목만 고쳐도 제목 검사를 다시 돌리기 위해 넣는다.
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+# 같은 PR에 새 커밋이 올라오면 이전 실행은 취소한다.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: 빌드·테스트·포맷
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      # build에 test와 spotlessCheck가 포함된다.
+      - run: ./gradlew build
+
+  flyway-version:
+    name: Flyway 번호 중복
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # PR에서는 대상 브랜치와 합친 결과를 받으므로 develop에 있는 번호와도 비교된다.
+      - uses: actions/checkout@v7
+      - name: 마이그레이션 번호 중복 검사
+        run: |
+          # Flyway는 V3과 V03을 같은 버전으로 보므로 앞의 0을 떼고 비교한다.
+          duplicates=$(find src/main/resources/db/migration -name 'V*__*.sql' -exec basename {} \; \
+            | sed -E 's/^V0*([0-9][0-9._]*)__.*/\1/' | sort | uniq -d | paste -sd ' ' -)
+          if [ -n "$duplicates" ]; then
+            echo "::error::Flyway 버전 번호가 중복됩니다: $duplicates"
+            exit 1
+          fi
+
+  pr-title:
+    name: PR 제목 형식
+    # develop → main PR은 제목을 자유롭게 쓴다.
+    if: github.event_name == 'pull_request' && github.base_ref != 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: PR 제목 형식 검사
+        env:
+          # 제목은 외부 입력이라 스크립트에 직접 넣지 않고 환경변수로 받는다.
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ ! "$PR_TITLE" =~ ^(feat|fix|refactor|test|db|docs|chore):\ [^[:space:]] ]]; then
+            echo "::error::PR 제목은 '{type}: {작업 내용}' 형식이어야 합니다. type: feat, fix, refactor, test, db, docs, chore"
+            exit 1
+          fi
